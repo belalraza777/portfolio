@@ -1,10 +1,12 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { FaGraduationCap } from "react-icons/fa6";
 import { profile } from "@/data/profile";
 import Title from "./Title";
 
 export default function About() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section id="about" className="mx-auto max-w-5xl px-6 py-20">
       <Title first="About" accent="Me" />
@@ -12,23 +14,25 @@ export default function About() {
       <div className="mt-10 grid gap-8 md:grid-cols-2">
         {/* Left: bio */}
         <motion.div
-          initial={{ opacity: 0, x: -40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          initial={reduceMotion ? false : { opacity: 0, x: -24 }}
+          whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="flex items-center"
         >
-          <p className="text-lg font-medium leading-relaxed text-white/90">
+          <p className="border-l-2 border-orange/60 pl-5 text-lg font-medium leading-relaxed text-white/90 sm:pl-7">
             {profile.about}
           </p>
         </motion.div>
 
         {/* Right: education timeline */}
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="glass p-6 md:p-8"
+          initial={reduceMotion ? false : { opacity: 0, x: 24 }}
+          whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: "easeOut", delay: 0.08 }}
+          whileHover={reduceMotion ? undefined : { y: -4 }}
+          className="glass glass-interactive p-6 md:p-8"
         >
           <h3 className="flex items-center gap-2 text-xl font-bold">
             <FaGraduationCap className="text-orange" /> Education

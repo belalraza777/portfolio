@@ -1,14 +1,27 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Design tokens
+   ============================================================ */
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --color-muted: #ebe5ff;
-  --color-orange: #e8a15f;
-  --color-pink: #e0708a;
-  --color-violet: #6b3fe0;
+
+  --color-muted:   #ebe5ff;
+  --color-orange:  #e8a15f;
+  --color-pink:    #e0708a;
+  --color-violet:  #6b3fe0;
+
+  /* Derived / composite tokens */
+  --color-ink:      #2a1670;                 /* deepest body stop */
+  --color-ink-2:    #4a27b8;                 /* lighter body stop */
+  --color-vignette: rgba(20, 10, 50, 0.35);  /* orbs layer edge fade */
 }
 
+/* ============================================================
+   Base
+   ============================================================ */
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
@@ -16,55 +29,125 @@ html {
 body {
   color: #fff;
   font-family: var(--font-sans);
-  background: linear-gradient(135deg, #2a1670, #4a27b8) fixed;
   min-height: 100vh;
   overflow-x: hidden;
+
+  /* Split so we can override attachment on iOS */
+  background-image: linear-gradient(135deg, var(--color-ink), var(--color-ink-2));
+  background-attachment: fixed;
+  background-size: cover;
+  background-repeat: no-repeat;
+
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Text selection */
+/* iOS Safari ignores background-attachment: fixed and can cause
+   the gradient to jitter/scroll — fall back to scroll attachment. */
+@supports (-webkit-touch-callout: none) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+/* ============================================================
+   Selection & focus
+   ============================================================ */
 ::selection {
-  background: #e0708a;
+  background: var(--color-pink);
   color: #fff;
 }
 
-/* Keyboard focus */
 :focus-visible {
-  outline: 2px solid #e8a15f;
+  outline: 2px solid var(--color-orange);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-/* Scrollbar */
+/* ============================================================
+   Scrollbar
+   ============================================================ */
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #2a1670;
+  background: var(--color-ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(#e8a15f, #e0708a);
+  background: linear-gradient(var(--color-orange), var(--color-pink));
   border-radius: 999px;
+  border: 2px solid var(--color-ink);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(var(--color-pink), var(--color-orange));
 }
 
+/* Firefox */
+@supports (scrollbar-color: red blue) {
+  html {
+    scrollbar-color: var(--color-orange) var(--color-ink);
+    scrollbar-width: thin;
+  }
+}
+
+/* ============================================================
+   Components
+   ============================================================ */
 @layer components {
   .glass {
-    @apply bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl;
+    @apply rounded-2xl border border-white/15 bg-white/[0.07] shadow-[0_8px_32px_rgba(0,0,0,0.16)] backdrop-blur-xl;
   }
+
+  .glass-interactive {
+    @apply transition-[background-color,border-color,box-shadow] duration-300;
+  }
+
+  .glass-interactive:hover {
+    @apply border-white/30 bg-white/10 shadow-xl shadow-black/20;
+  }
+
   .btn-main {
-    @apply bg-linear-to-r from-orange to-pink text-white font-semibold rounded-full px-6 py-3 shadow-lg shadow-pink/30 transition hover:scale-105 hover:shadow-pink/50;
+    @apply inline-flex items-center justify-center gap-2
+           bg-linear-to-br from-orange to-pink
+           text-white font-semibold rounded-full px-6 py-3
+           shadow-lg shadow-pink/30
+           transition duration-200
+           hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-pink/50
+           active:scale-[0.98]
+           focus-visible:outline-none
+           focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent;
   }
+
   .btn-glass {
-    @apply bg-white/15 backdrop-blur-md border border-white/25 text-white font-semibold rounded-full px-6 py-3 transition hover:scale-105 hover:bg-white/25;
+    @apply inline-flex items-center justify-center gap-2
+           bg-white/15 backdrop-blur-md border border-white/25
+           text-white font-semibold rounded-full px-6 py-3
+           transition duration-200
+           hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-white/25 hover:border-white/40
+           active:scale-[0.98]
+           focus-visible:outline-none
+           focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent;
   }
 }
 
-/* Name shimmer */
+/* ============================================================
+   Animations
+   ============================================================ */
+
+/* Name shimmer — requires a gradient bg + text clip */
 @keyframes shine {
   to { background-position: 200% center; }
 }
 .shine {
   background-size: 200% auto;
   animation: shine 4s linear infinite;
+
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+          color: transparent;
 }
 
 /* Hero entrance */
@@ -76,7 +159,34 @@ body {
   animation: fade-up 0.6s ease both;
 }
 
+/* Optional staggering helper — pair with .fade-up */
+.fade-up-delay-1 { animation-delay: 0.08s; }
+.fade-up-delay-2 { animation-delay: 0.16s; }
+.fade-up-delay-3 { animation-delay: 0.24s; }
+.fade-up-delay-4 { animation-delay: 0.32s; }
+.fade-up-delay-5 { animation-delay: 0.40s; }
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .fade-up, .shine { animation: none; }
+  html {
+    scroll-behavior: auto;
+  }
+  .fade-up,
+  .shine {
+    animation: none;
+  }
+  .shine {
+    /* Keep text readable when animation is off */
+    -webkit-text-fill-color: currentColor;
+            color: inherit;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
