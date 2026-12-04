@@ -54,8 +54,10 @@ export default function Contact() {
 
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <a
-            href={`mailto:${profile.email}`}
+            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`}
             className="btn-main inline-flex items-center gap-2"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             <FaEnvelope /> Email Me
           </a>
